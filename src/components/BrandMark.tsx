@@ -1,19 +1,28 @@
 export function BrandMark() {
   return (
-    <a href="#hero" className="brand-mark" aria-label="Hotel Aerolink Home">
+    <a href="#hero" className="brand-mark" aria-label="Hotel Aerolink Kathmandu Home">
       <svg className="brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <path d="M4 22H28" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+        {/* Himalayan horizon & twin ridge lines */}
+        <path d="M4 23H28" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
         <path
-          d="M7 18C10.5 11 16 8 25 8"
+          d="M5.5 20L12.5 11.5L17.2 17L21 12.8L26.5 20"
           stroke="currentColor"
-          strokeWidth="1.3"
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {/* Subtle crescent & sun crest inspired by Himalayan skies */}
+        <path
+          d="M15 7.2C16.2 8.2 17.8 8.2 19 7.2"
+          stroke="currentColor"
+          strokeWidth="1.2"
           strokeLinecap="round"
         />
-        <circle cx="24" cy="14" r="1.6" fill="currentColor" />
+        <circle cx="24" cy="8.5" r="1.4" fill="currentColor" />
       </svg>
       <span className="brand-text">
-        <span className="brand-name">Aerolink</span>
-        <span className="brand-sub">Hotel &amp; Sanctuary</span>
+        <span className="brand-name">Airport</span>
+        <span className="brand-sub">Aerolink Hotel</span>
       </span>
     </a>
   );

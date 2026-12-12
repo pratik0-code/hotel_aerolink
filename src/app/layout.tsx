@@ -16,9 +16,9 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Hotel Aerolink — Quiet Architectural Sanctuary',
+  title: 'Hotel Aerolink Kathmandu — Nepalese Architectural Sanctuary',
   description:
-    'Hotel Aerolink is a minimalist luxury sanctuary moments from the international terminal. Crafted in honed travertine, smoked oak, and acoustic calm.',
+    'Hotel Aerolink is a quiet Nepalese luxury sanctuary steps from Tribhuvan International Terminal in Kathmandu. Crafted in limestone, Himalayan oak, and acoustic calm.',
 };
 
 export default function RootLayout({

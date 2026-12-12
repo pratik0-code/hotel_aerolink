@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import {
   ROOMS,
+  ROOM_LIST,
   RoomKey,
   addDays,
   calculateNights,
@@ -167,9 +168,11 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
                 value={roomKey}
                 onChange={(e) => setRoomKey(e.target.value as RoomKey)}
               >
-                <option value="sanctuary">Sanctuary King ($280/nt)</option>
-                <option value="horizon">Horizon Suite ($460/nt)</option>
-                <option value="atelier">Atelier Corner ($620/nt)</option>
+                {ROOM_LIST.map((item) => (
+                  <option key={item.key} value={item.key}>
+                    {item.name} ({formatCurrency(item.price)}/nt)
+                  </option>
+                ))}
               </select>
             </div>
             <div className="form-group">
@@ -192,7 +195,7 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
             <input
               type="text"
               id="drawerGuestName"
-              placeholder="e.g. Maya Thorne"
+              placeholder="e.g. Aarav Shrestha"
               value={guestName}
               onChange={(e) => setGuestName(e.target.value)}
               required
@@ -204,7 +207,7 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
             <input
               type="email"
               id="drawerGuestEmail"
-              placeholder="maya@example.com"
+              placeholder="aarav@example.com"
               value={guestEmail}
               onChange={(e) => setGuestEmail(e.target.value)}
               required
@@ -218,7 +221,7 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
             <input
               type="text"
               id="drawerFlight"
-              placeholder="e.g. LH 402 · Arriving 21:30"
+              placeholder="e.g. QR 650 · Arriving KTM 21:30"
               value={flightNumber}
               onChange={(e) => setFlightNumber(e.target.value)}
             />
@@ -232,7 +235,7 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
               <span>{formatCurrency(total)}</span>
             </div>
             <div className="summary-line">
-              <span>Thermal Sanctuary &amp; Skybridge Access</span>
+              <span>Skybridge &amp; Welcome Ilam Tea</span>
               <span>Complimentary</span>
             </div>
             <div className="summary-total">
@@ -256,14 +259,14 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
         <div className="confirmation-card">
           <span className="eyebrow">Ref · {confirmation.referenceCode}</span>
           <h3 className="display-serif" style={{ fontSize: '1.75rem', marginTop: '0.6rem' }}>
-            Your sanctuary is held.
+            Namaste — your sanctuary is held.
           </h3>
           <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', marginTop: '0.75rem' }}>
-            Thank you, {confirmation.guestName}. A reservation request for{' '}
-            {confirmation.roomName} ({confirmation.checkIn} to {confirmation.checkOut},{' '}
-            {confirmation.nights} {confirmation.nights === 1 ? 'night' : 'nights'} &middot;{' '}
-            {formatCurrency(confirmation.total)}) has been logged. Our 24-hour concierge will
-            confirm shortly via {confirmation.guestEmail}.
+            Dhanyabad, {confirmation.guestName}. A reservation request for {confirmation.roomName} (
+            {confirmation.checkIn} to {confirmation.checkOut}, {confirmation.nights}{' '}
+            {confirmation.nights === 1 ? 'night' : 'nights'} &middot;{' '}
+            {formatCurrency(confirmation.total)}) has been logged. Our 24-hour Kathmandu concierge
+            will confirm shortly via {confirmation.guestEmail}.
           </p>
           <button
             type="button"

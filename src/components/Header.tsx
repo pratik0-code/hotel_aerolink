@@ -48,7 +48,10 @@ export function Header({ onOpenBooking }: HeaderProps) {
                 <a href="#rooms">Sanctuaries</a>
               </li>
               <li>
-                <a href="#experiences">Dining &amp; Spa</a>
+                <a href="#restro-cafe-bar">Restro, Cafe &amp; Bar</a>
+              </li>
+              <li>
+                <a href="#gallery">Gallery</a>
               </li>
               <li>
                 <a href="#location">Transit</a>
@@ -90,8 +93,13 @@ export function Header({ onOpenBooking }: HeaderProps) {
             </a>
           </li>
           <li>
-            <a href="#experiences" onClick={() => setMobileOpen(false)}>
-              Dining &amp; Spa
+            <a href="#restro-cafe-bar" onClick={() => setMobileOpen(false)}>
+              Restro, Cafe &amp; Bar
+            </a>
+          </li>
+          <li>
+            <a href="#gallery" onClick={() => setMobileOpen(false)}>
+              Gallery
             </a>
           </li>
           <li>
@@ -106,8 +114,8 @@ export function Header({ onOpenBooking }: HeaderProps) {
           </li>
         </ul>
         <div className="mobile-nav-meta">
-          <p>Terminal Link Boulevard 01 · 4 min from International Departures</p>
-          <p style={{ marginTop: '0.4rem' }}>concierge@hotelaerolink.com</p>
+          <p>Sinamangal Terminal Link 01, Kathmandu · 4 min from TIA</p>
+          <p style={{ marginTop: '0.4rem' }}>namaste@hotelaerolink.com</p>
         </div>
       </div>
     </>

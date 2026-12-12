@@ -1,26 +1,27 @@
 /* ==========================================================================
-   HOTEL AEROLINK — Minimalist Architectural Design System
-   Warm limestone, travertine, smoked oak & obsidian accents.
+   HOTEL AEROLINK KATHMANDU — Nepalese Architectural Design System
+   Warm Lokta limestone, Kathmandu terracotta, Patan brass & Himalayan slate.
    ========================================================================== */
 
 :root {
   /* Color Palette */
-  --bg-primary: #f7f5f0;
-  --bg-secondary: #efece5;
-  --bg-card: #fcfbf8;
-  --bg-dark: #181715;
-  --bg-dark-elevated: #23211e;
+  --bg-primary: #f6f2ea;
+  --bg-secondary: #ece5d8;
+  --bg-card: #fcf9f3;
+  --bg-dark: #181412;
+  --bg-dark-elevated: #231d19;
 
-  --ink-primary: #1c1b18;
-  --ink-secondary: #5c574f;
-  --ink-muted: #8a8378;
-  --ink-on-dark: #f4f1ea;
-  --ink-on-dark-muted: #a69f94;
+  --ink-primary: #1f1916;
+  --ink-secondary: #5a4f47;
+  --ink-muted: #887b70;
+  --ink-on-dark: #f5efe6;
+  --ink-on-dark-muted: #ada294;
 
-  --accent: #9c7e54;
-  --accent-hover: #836741;
-  --border-subtle: rgba(28, 27, 24, 0.11);
-  --border-dark: rgba(244, 241, 234, 0.14);
+  --accent: #9b4331;
+  --accent-hover: #7e3324;
+  --accent-brass: #b48a4d;
+  --border-subtle: rgba(31, 25, 22, 0.12);
+  --border-dark: rgba(245, 239, 230, 0.14);
 
   /* Typography (populated by next/font/google in layout.tsx) */
   --font-serif: var(--font-cormorant), Georgia, 'Times New Roman', serif;
@@ -130,6 +131,24 @@ a {
   opacity: 0.7;
 }
 
+.nepali-script {
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-weight: 500;
+}
+
+/* Subtle geometric Dhaka weave inspired divider band */
+.dhaka-band {
+  width: 100%;
+  height: 10px;
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Cpath d='M0 5 L6 1 L12 5 L6 9 Z M12 5 L18 1 L24 5 L18 9 Z' fill='none' stroke='%239b4331' stroke-opacity='0.28' stroke-width='0.9'/%3E%3Ccircle cx='6' cy='5' r='0.9' fill='%23b48a4d' fill-opacity='0.45'/%3E%3Ccircle cx='18' cy='5' r='0.9' fill='%23b48a4d' fill-opacity='0.45'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
 .display-serif {
   font-family: var(--font-serif);
   font-weight: 400;
@@ -214,7 +233,7 @@ a {
 }
 
 .site-header.is-scrolled {
-  background-color: rgba(247, 245, 240, 0.92);
+  background-color: rgba(246, 242, 234, 0.93);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   color: var(--ink-primary);
@@ -472,7 +491,7 @@ a {
 .hero-title em {
   font-style: italic;
   font-weight: 400;
-  color: #e6dac6;
+  color: #e3c598;
 }
 
 .hero-subtitle {
@@ -484,7 +503,7 @@ a {
 
 /* Quick Booking Bar */
 .booking-bar {
-  background-color: rgba(247, 245, 240, 0.95);
+  background-color: rgba(246, 242, 234, 0.95);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   color: var(--ink-primary);
@@ -674,7 +693,7 @@ a {
   left: 1rem;
   z-index: 2;
   padding: 0.35rem 0.75rem;
-  background-color: rgba(247, 245, 240, 0.92);
+  background-color: rgba(246, 242, 234, 0.92);
   backdrop-filter: blur(8px);
   font-size: 0.65rem;
   font-weight: 600;
@@ -761,7 +780,7 @@ a {
 }
 
 /* ==========================================================================
-   Experiences (Dining & Wellness Split Editorial)
+   Restro, Cafe & Bar (Split Editorial)
    ========================================================================== */
 .experiences-section {
   padding: var(--section-pad) 0;
@@ -832,6 +851,129 @@ a {
 }
 
 /* ==========================================================================
+   Property Gallery Section
+   ========================================================================== */
+.gallery-section {
+  padding: var(--section-pad) 0;
+  background-color: var(--bg-primary);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 2.2vw, 1.5rem);
+}
+
+.gallery-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.gallery-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(28, 27, 24, 0.07);
+}
+
+.gallery-image-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--bg-secondary);
+}
+
+.gallery-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease-out-expo);
+}
+
+.gallery-card:hover .gallery-image-wrap img {
+  transform: scale(1.05);
+}
+
+.gallery-caption {
+  padding: 1rem 1.15rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.gallery-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-primary);
+}
+
+.gallery-sub {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 230;
+  background-color: rgba(24, 20, 18, 0.84);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.gallery-lightbox-inner {
+  position: relative;
+  width: min(920px, 100%);
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.gallery-lightbox-close {
+  z-index: 2;
+  background-color: rgba(246, 242, 234, 0.92);
+}
+
+.gallery-lightbox-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 74svh;
+  background-color: var(--bg-dark);
+}
+
+.gallery-lightbox-media img {
+  object-fit: contain;
+}
+
+.gallery-lightbox-meta {
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.gallery-lightbox-meta h3 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.gallery-lightbox-meta p {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+/* ==========================================================================
    Transit & Location Section (Dark Contrast)
    ========================================================================== */
 .location-section {
@@ -841,7 +983,7 @@ a {
 }
 
 .location-section .eyebrow {
-  color: #cbb089;
+  color: #e3c598;
 }
 
 .location-section .lead-copy {
@@ -885,7 +1027,7 @@ a {
 .transit-time {
   font-family: var(--font-serif);
   font-size: 1.6rem;
-  color: #e4d4ba;
+  color: #e3c598;
 }
 
 .transit-name {
@@ -907,7 +1049,7 @@ a {
 }
 
 .transit-item.is-active .transit-arrow {
-  color: #e4d4ba;
+  color: #e3c598;
 }
 
 .location-diagram {
@@ -932,6 +1074,82 @@ a {
 .diagram-caption strong {
   color: var(--ink-on-dark);
   font-weight: 500;
+}
+
+.location-map-card {
+  margin-top: clamp(2.5rem, 5vw, 3.75rem);
+  background-color: var(--bg-dark-elevated);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.location-map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: clamp(1.35rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.location-map-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+  font-weight: 500;
+  color: var(--ink-on-dark);
+  margin-top: 0.4rem;
+}
+
+.location-map-address {
+  font-size: 0.9rem;
+  color: var(--ink-on-dark-muted);
+  margin-top: 0.2rem;
+}
+
+.location-map-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.72rem 1.25rem;
+  border: 1px solid rgba(227, 197, 152, 0.45);
+  border-radius: var(--radius-sm);
+  color: #e3c598;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.location-map-link:hover {
+  background-color: rgba(227, 197, 152, 0.12);
+  border-color: #e3c598;
+  color: var(--ink-on-dark);
+}
+
+.location-map-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(320px, 46vw, 460px);
+  background-color: #120f0d;
+}
+
+.location-map-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.location-map-placeholder {
+  padding: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 3vw, 2.5rem);
+  text-align: center;
+  color: var(--ink-on-dark-muted);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  max-width: 640px;
+  margin: 0 auto;
 }
 
 /* ==========================================================================
@@ -1014,6 +1232,34 @@ a {
   font-size: 0.9rem;
   color: var(--ink-secondary);
   max-width: 310px;
+}
+
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
+}
+
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+}
+
+.footer-social a:hover {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+  background-color: var(--bg-secondary);
 }
 
 .footer-heading {
@@ -1312,6 +1558,10 @@ a {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .footer-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -1344,6 +1594,7 @@ a {
 }
 
 @media (max-width: 560px) {
+  .gallery-grid,
   .booking-bar,
   .ethos-metrics,
   .form-row-2,

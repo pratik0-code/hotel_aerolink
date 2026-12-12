@@ -2,9 +2,10 @@
 
 import Image from 'next/image';
 import { FormEvent, useEffect, useState } from 'react';
-import { RoomKey, addDays, toDateInputValue } from '@/data/hotel';
+import { ROOM_LIST, RoomKey, addDays, toDateInputValue } from '@/data/hotel';
 import { BookingDrawer, BookingPrefill } from './BookingDrawer';
 import { Footer } from './Footer';
+import { GallerySection } from './GallerySection';
 import { Header } from './Header';
 import { RoomModal } from './RoomModal';
 import { RoomsSection } from './RoomsSection';
@@ -88,12 +89,12 @@ export function HotelHomeClient() {
       <Header onOpenBooking={() => openBookingWith()} />
 
       <main>
-        {/* Hero Section (PROXY IMAGE: public/images/hero-lobby.jpg) */}
+        {/* Hero Section */}
         <section className="hero" id="hero">
           <div className="hero-media">
             <Image
-              src="/images/hero-lobby.jpg"
-              alt="Hotel Aerolink minimalist travertine lobby and soaring glass atrium at twilight"
+              src="/images/hero-suite.jpg"
+              alt="Hotel Aerolink Kathmandu corner suite with warm cove lighting, lounge seating, and valley skyline windows"
               fill
               priority
               sizes="100vw"
@@ -103,13 +104,16 @@ export function HotelHomeClient() {
 
           <div className="container hero-content">
             <div className="hero-copy">
-              <span className="eyebrow">Terminal Corridor · Quiet Sanctuary</span>
+              <span className="eyebrow">
+                Kathmandu · <span className="nepali-script">नमस्ते</span> · Quiet Sanctuary
+              </span>
               <h1 className="hero-title">
-                Stillness between <em>horizons.</em>
+                Stillness beneath <em>the Himalayas.</em>
               </h1>
               <p className="hero-subtitle">
-                An architectural sanctuary steps from international departures—crafted in honed
-                travertine, smoked oak, and triple-glazed acoustic calm.
+                A Nepalese architectural sanctuary steps from Tribhuvan International
+                Departures—crafted in hand-troweled lime plaster, smoked Himalayan oak, and
+                triple-glazed calm.
               </p>
             </div>
 
@@ -160,9 +164,11 @@ export function HotelHomeClient() {
                   value={heroRoomKey}
                   onChange={(e) => setHeroRoomKey(e.target.value as RoomKey)}
                 >
-                  <option value="sanctuary">Sanctuary King</option>
-                  <option value="horizon">Horizon Suite</option>
-                  <option value="atelier">Atelier Corner</option>
+                  {ROOM_LIST.map((item) => (
+                    <option key={item.key} value={item.key}>
+                      {item.name}
+                    </option>
+                  ))}
                 </select>
               </div>
               <button type="submit" className="btn btn-primary">
@@ -172,41 +178,45 @@ export function HotelHomeClient() {
           </div>
         </section>
 
+        <div className="dhaka-band" aria-hidden="true" />
+
         {/* Philosophy & Architecture */}
         <section className="ethos-section" id="ethos">
           <div className="container ethos-grid">
             <div>
-              <span className="eyebrow">The Philosophy</span>
+              <span className="eyebrow">
+                <span className="nepali-script">अतिथि देवो भव</span> · The Philosophy
+              </span>
               <h2 className="ethos-quote">
-                Designed to dissolve the friction of travel—
-                <span>leaving only light, silence, and unhurried rest.</span>
+                Rooted in Nepalese warmth, built to dissolve the friction of travel—
+                <span>leaving only alpine light, silence, and unhurried rest.</span>
               </h2>
             </div>
 
             <div className="ethos-details">
               <p className="lead-copy">
-                Most transit hotels ask you to compromise. Hotel Aerolink was conceived as a
-                deliberate pause: natural limestone corridors, circadian lighting calibrated to
-                long-haul recovery, and private skybridge access directly to your gate.
+                Guided by the Sanskrit ethos <em>Atithi Devo Bhava</em>—where every guest is honored
+                as sacred—Hotel Aerolink turns a Kathmandu transit or Himalayan gateway stay into a
+                deliberate pause with warm limestone, Ilam tea rituals, and private skybridge access.
               </p>
 
               <div className="ethos-metrics">
                 <div>
                   <div className="metric-value">04 min</div>
                   <p className="metric-label">
-                    Private electric shuttle or covered skybridge to Terminal 1
+                    Private electric shuttle or covered skybridge to TIA International
                   </p>
                 </div>
                 <div>
                   <div className="metric-value">38 dB</div>
                   <p className="metric-label">
-                    Triple-glazed acoustic envelope for whisper-quiet sleep
+                    Triple-glazed acoustic envelope for whisper-quiet valley sleep
                   </p>
                 </div>
                 <div>
                   <div className="metric-value">24 hr</div>
                   <p className="metric-label">
-                    Flexible flight-aligned check-in and all-hour dining
+                    Flight-aligned check-in with warm Ilam tea &amp; lokta welcome
                   </p>
                 </div>
               </div>
@@ -220,66 +230,35 @@ export function HotelHomeClient() {
           onSelectBookRoom={(key) => openBookingWith({ roomKey: key })}
         />
 
-        {/* Dining & Wellness (PROXY IMAGES: dining-lounge.jpg & wellness-spa.jpg) */}
-        <section className="experiences-section" id="experiences">
+        {/* Restro, Cafe & Bar */}
+        <section className="experiences-section" id="restro-cafe-bar">
           <div className="container">
             <div className="experience-row">
               <div className="experience-media">
                 <Image
-                  src="/images/dining-lounge.jpg"
-                  alt="Aura Dining & Lounge minimalist walnut tables and warm evening lighting"
+                  src="/images/restro-cafe-bar.jpg"
+                  alt="Hotel Aerolink Restro, Cafe and Bar with crystal chandelier, dining tables, lounge seating, and bar counter"
                   fill
                   sizes="(max-width: 860px) 100vw, 50vw"
                 />
               </div>
               <div className="experience-content">
-                <span className="eyebrow">Culinary &amp; Lounge</span>
-                <h2 className="section-title">Aura Dining &amp; Sky Bar</h2>
+                <span className="eyebrow">All-Day Restro · Specialty Cafe · Evening Bar</span>
+                <h2 className="section-title">Restro, Cafe &amp; Bar</h2>
                 <p className="lead-copy" style={{ marginTop: '1.15rem' }}>
-                  Seasonal, ingredient-led plates served from first light until the final midnight
-                  arrival. Pair single-origin pour-overs at dawn with botanical infusions and aged
-                  vintages above the tarmac glow.
+                  One warm, unified gathering space for every hour of your stay—from early-morning
+                  single-estate Ilam teas and espresso at the cafe counter, to seasonal Nepalese and
+                  continental plates from our kitchen, to craft cocktails at the evening bar.
                 </p>
 
                 <dl className="experience-hours">
                   <div>
-                    <dt>All-Day Dining</dt>
-                    <dd>05:00 – 01:00 Daily</dd>
+                    <dt>Restro &amp; Cafe</dt>
+                    <dd>04:30 – 01:00 Daily</dd>
                   </div>
                   <div>
-                    <dt>In-Room Service</dt>
-                    <dd>24 Hours · 20-Min Delivery</dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-
-            <div className="experience-row is-reversed">
-              <div className="experience-media">
-                <Image
-                  src="/images/wellness-spa.jpg"
-                  alt="The Thermal Sanctuary quiet indoor limestone reflection pool"
-                  fill
-                  sizes="(max-width: 860px) 100vw, 50vw"
-                />
-              </div>
-              <div className="experience-content">
-                <span className="eyebrow">Restorative Wellness</span>
-                <h2 className="section-title">The Thermal Sanctuary</h2>
-                <p className="lead-copy" style={{ marginTop: '1.15rem' }}>
-                  Reset your internal clock beneath diffused skylight. Our serene limestone
-                  reflection pool, dry cedar sauna, and jet-lag lymphatic treatments are reserved
-                  exclusively for in-house guests.
-                </p>
-
-                <dl className="experience-hours">
-                  <div>
-                    <dt>Thermal Pool &amp; Sauna</dt>
-                    <dd>06:00 – 23:00 Daily</dd>
-                  </div>
-                  <div>
-                    <dt>Express Flight Reset</dt>
-                    <dd>45-Min Guided Recovery</dd>
+                    <dt>Bar &amp; In-Room</dt>
+                    <dd>11:00 – 01:00 · Room Delivery</dd>
                   </div>
                 </dl>
               </div>
@@ -287,8 +266,10 @@ export function HotelHomeClient() {
           </div>
         </section>
 
+        <GallerySection />
         <TransitSection />
         <TestimonialsSection />
+        <div className="dhaka-band" aria-hidden="true" />
       </main>
 
       <Footer />

@@ -1,12 +1,22 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import { HOTEL_LOCATION, resolveGoogleMapsExternalUrl } from '@/data/hotel';
 import { BrandMark } from './BrandMark';
+
+const SOCIAL_LINKS = {
+  facebook: 'https://www.facebook.com/your-page',
+  tiktok: 'https://www.tiktok.com/@your-handle',
+};
 
 export function Footer() {
   const [email, setEmail] = useState('');
   const [feedback, setFeedback] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const mapUrl = resolveGoogleMapsExternalUrl(
+    HOTEL_LOCATION.googleMapsLink,
+    HOTEL_LOCATION.googleMapsEmbedUrl
+  );
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -41,9 +51,39 @@ export function Footer() {
           <div>
             <BrandMark />
             <p className="footer-brand-desc">
-              A calm architectural hospitality sanctuary located at Terminal Link Boulevard 01.
-              Designed for effortless international arrivals and departures.
+              A calm Nepalese architectural sanctuary at Sinamangal Terminal Link 01, Kathmandu.
+              Crafted for effortless Himalayan arrivals and international departures.
             </p>
+            <div className="footer-social" aria-label="Social media links">
+              <a
+                href={SOCIAL_LINKS.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Hotel Aerolink on Facebook"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M13.5 21v-7.2h2.4l.36-2.8H13.5V9.2c0-.81.23-1.36 1.39-1.36h1.49V5.33c-.26-.03-1.15-.11-2.18-.11-2.16 0-3.64 1.32-3.64 3.74V11H8.1v2.8h2.46V21h2.94Z"
+                  />
+                </svg>
+                <span>Facebook</span>
+              </a>
+              <a
+                href={SOCIAL_LINKS.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Hotel Aerolink on TikTok"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"
+                  />
+                </svg>
+                <span>TikTok</span>
+              </a>
+            </div>
           </div>
 
           <div>
@@ -56,10 +96,10 @@ export function Footer() {
                 <a href="#rooms">Sanctuaries</a>
               </li>
               <li>
-                <a href="#experiences">Aura Dining</a>
+                <a href="#restro-cafe-bar">Restro, Cafe &amp; Bar</a>
               </li>
               <li>
-                <a href="#experiences">Thermal Spa</a>
+                <a href="#gallery">Gallery</a>
               </li>
               <li>
                 <a href="#location">Terminal Access</a>
@@ -70,14 +110,22 @@ export function Footer() {
           <div>
             <h3 className="footer-heading">Concierge</h3>
             <ul className="footer-list">
-              <li>Terminal Link Boulevard 01</li>
               <li>
-                <a href="mailto:concierge@hotelaerolink.com">concierge@hotelaerolink.com</a>
+                {mapUrl ? (
+                  <a href={mapUrl} target="_blank" rel="noopener noreferrer">
+                    {HOTEL_LOCATION.address}
+                  </a>
+                ) : (
+                  <a href="#location">{HOTEL_LOCATION.address}</a>
+                )}
               </li>
               <li>
-                <a href="tel:+18005550194">+1 (800) 555-0194</a>
+                <a href="mailto:namaste@hotelaerolink.com">namaste@hotelaerolink.com</a>
               </li>
-              <li>24-Hour Flight Desk</li>
+              <li>
+                <a href="tel:+97715550194">+977 1 555 0194</a>
+              </li>
+              <li>24-Hour Flight &amp; Mountain Desk</li>
             </ul>
           </div>
 
@@ -109,8 +157,8 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>&copy; {new Date().getFullYear()} Hotel Aerolink. All rights reserved.</span>
-          <span>Minimalist Sanctuary · Next.js + Node API ready</span>
+          <span>&copy; {new Date().getFullYear()} Hotel Aerolink · Kathmandu, Nepal.</span>
+          <span>Atithi Devo Bhava · Himalayan Sanctuary</span>
         </div>
       </div>
     </footer>
