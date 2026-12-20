@@ -1,8 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { ROOM_LIST, RoomKey, addDays, toDateInputValue } from '@/data/hotel';
+import type { RoomUnit } from '@/lib/hotelStore';
 import { BookingDrawer, BookingPrefill } from './BookingDrawer';
 import { Footer } from './Footer';
 import { GallerySection } from './GallerySection';
@@ -21,6 +22,23 @@ export function HotelHomeClient() {
   const [heroCheckOut, setHeroCheckOut] = useState(tomorrow);
   const [heroGuests, setHeroGuests] = useState('2');
   const [heroRoomKey, setHeroRoomKey] = useState<RoomKey>('standard');
+  const [roomUnits, setRoomUnits] = useState<RoomUnit[]>([]);
+
+  const fetchRoomUnits = useCallback(async () => {
+    try {
+      const res = await fetch('/api/rooms', { cache: 'no-store' });
+      const data = await res.json();
+      if (Array.isArray(data.rooms)) {
+        setRoomUnits(data.rooms);
+      }
+    } catch {
+      // Keep graceful fallback without blocking page
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchRoomUnits();
+  }, [fetchRoomUnits]);
 
   // Modals & Drawer state
   const [detailRoomKey, setDetailRoomKey] = useState<RoomKey | null>(null);
@@ -66,6 +84,7 @@ export function HotelHomeClient() {
       checkOut: partial?.checkOut ?? heroCheckOut,
       guests: partial?.guests ?? heroGuests,
       roomKey: partial?.roomKey ?? heroRoomKey,
+      preferredUnit: partial?.preferredUnit,
     });
     setDrawerOpen(true);
   };
@@ -181,8 +200,9 @@ export function HotelHomeClient() {
 
         {/* Accommodations */}
         <RoomsSection
+          roomUnits={roomUnits}
           onSelectRoomDetail={(key) => setDetailRoomKey(key)}
-          onSelectBookRoom={(key) => openBookingWith({ roomKey: key })}
+          onSelectBookRoom={(key, preferredUnit) => openBookingWith({ roomKey: key, preferredUnit })}
         />
 
         {/* Restro, Cafe & Bar */}
@@ -246,7 +266,9 @@ export function HotelHomeClient() {
       <BookingDrawer
         isOpen={drawerOpen}
         prefill={drawerPrefill}
+        roomUnits={roomUnits}
         onClose={() => setDrawerOpen(false)}
+        onReservationCreated={fetchRoomUnits}
       />
     </>
   );

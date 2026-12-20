@@ -10,23 +10,28 @@ import {
   formatCurrency,
   toDateInputValue,
 } from '@/data/hotel';
+import type { RoomUnit } from '@/lib/hotelStore';
 
 export interface BookingPrefill {
   checkIn: string;
   checkOut: string;
   guests: string;
   roomKey: RoomKey;
+  preferredUnit?: string;
 }
 
 interface BookingDrawerProps {
   isOpen: boolean;
   prefill: BookingPrefill;
+  roomUnits: RoomUnit[];
   onClose: () => void;
+  onReservationCreated?: () => void;
 }
 
 interface ConfirmationState {
   referenceCode: string;
   roomName: string;
+  preferredUnit?: string | null;
   checkIn: string;
   checkOut: string;
   nights: number;
@@ -35,11 +40,18 @@ interface ConfirmationState {
   guestEmail: string;
 }
 
-export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) {
+export function BookingDrawer({
+  isOpen,
+  prefill,
+  roomUnits,
+  onClose,
+  onReservationCreated,
+}: BookingDrawerProps) {
   const [checkIn, setCheckIn] = useState(prefill.checkIn);
   const [checkOut, setCheckOut] = useState(prefill.checkOut);
   const [guests, setGuests] = useState(prefill.guests);
   const [roomKey, setRoomKey] = useState<RoomKey>(prefill.roomKey);
+  const [preferredUnit, setPreferredUnit] = useState(prefill.preferredUnit ?? '');
   const [guestName, setGuestName] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
   const [flightNumber, setFlightNumber] = useState('');
@@ -52,6 +64,7 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
     setCheckOut(prefill.checkOut);
     setGuests(prefill.guests);
     setRoomKey(prefill.roomKey);
+    setPreferredUnit(prefill.preferredUnit ?? '');
     setConfirmation(null);
     setErrorMsg('');
   }, [prefill, isOpen]);
@@ -65,6 +78,8 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
   };
 
   const room = ROOMS[roomKey] ?? ROOMS.standard;
+  const tierUnits = roomUnits.filter((u) => u.roomKey === room.key);
+  const availableTierUnits = tierUnits.filter((u) => u.status === 'available');
   const nights = calculateNights(checkIn, checkOut);
   const total = room.price * nights;
 
@@ -86,6 +101,7 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
           checkIn,
           checkOut,
           roomKey,
+          preferredUnit: preferredUnit || undefined,
           guests,
           guestName,
           guestEmail,
@@ -100,6 +116,7 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
       }
 
       setConfirmation(data);
+      onReservationCreated?.();
     } catch {
       setErrorMsg('Network error while submitting your reservation.');
     } finally {
@@ -166,7 +183,10 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
               <select
                 id="drawerRoom"
                 value={roomKey}
-                onChange={(e) => setRoomKey(e.target.value as RoomKey)}
+                onChange={(e) => {
+                  setRoomKey(e.target.value as RoomKey);
+                  setPreferredUnit('');
+                }}
               >
                 {ROOM_LIST.map((item) => (
                   <option key={item.key} value={item.key}>
@@ -185,10 +205,34 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
                 <option value="1">1 Guest</option>
                 <option value="2">2 Guests</option>
                 <option value="3">3 Guests</option>
-                <option value="4">4 Guests</option>
               </select>
             </div>
           </div>
+
+          {tierUnits.length > 0 && (
+            <div className="form-group">
+              <label htmlFor="drawerUnit">
+                Room Number ({availableTierUnits.length} of {tierUnits.length} Available)
+              </label>
+              <select
+                id="drawerUnit"
+                value={preferredUnit}
+                onChange={(e) => setPreferredUnit(e.target.value)}
+              >
+                <option value="">Any Available {room.name}</option>
+                {tierUnits.map((unit) => (
+                  <option
+                    key={unit.unitCode}
+                    value={unit.unitCode}
+                    disabled={unit.status === 'occupied'}
+                  >
+                    Room {unit.unitCode} ({unit.floorLabel}) — {unit.bedType}{' '}
+                    {unit.status === 'occupied' ? '[Occupied]' : '[Available]'}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="form-group">
             <label htmlFor="drawerGuestName">Full Name</label>
@@ -230,13 +274,15 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
           <div className="summary-box" aria-live="polite">
             <div className="summary-line">
               <span>
-                {room.name} &times; {nights} {nights === 1 ? 'night' : 'nights'}
+                {room.name}
+                {preferredUnit ? ` (Room ${preferredUnit})` : ''} &times; {nights}{' '}
+                {nights === 1 ? 'night' : 'nights'}
               </span>
               <span>{formatCurrency(total)}</span>
             </div>
             <div className="summary-line">
-              <span>Skybridge &amp; Welcome Ilam Tea</span>
-              <span>Complimentary</span>
+              <span>Hot &amp; Cold Bath · Coffee &amp; Tea</span>
+              <span>Included</span>
             </div>
             <div className="summary-total">
               <span>Estimated Total</span>
@@ -252,21 +298,22 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
             style={{ width: '100%', marginTop: '0.5rem' }}
             disabled={submitting}
           >
-            {submitting ? 'Confirming Request...' : 'Confirm Reservation Request'}
+            {submitting ? 'Confirming Request...' : 'Confirm Booking Request'}
           </button>
         </form>
       ) : (
         <div className="confirmation-card">
           <span className="eyebrow">Ref · {confirmation.referenceCode}</span>
           <h3 className="display-serif" style={{ fontSize: '1.75rem', marginTop: '0.6rem' }}>
-            Namaste — your sanctuary is held.
+            Namaste — your booking is received.
           </h3>
           <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', marginTop: '0.75rem' }}>
-            Dhanyabad, {confirmation.guestName}. A reservation request for {confirmation.roomName} (
+            Dhanyabad, {confirmation.guestName}. A booking request for {confirmation.roomName}
+            {confirmation.preferredUnit ? ` (Room ${confirmation.preferredUnit})` : ''} (
             {confirmation.checkIn} to {confirmation.checkOut}, {confirmation.nights}{' '}
             {confirmation.nights === 1 ? 'night' : 'nights'} &middot;{' '}
-            {formatCurrency(confirmation.total)}) has been logged. Our 24-hour Kathmandu concierge
-            will confirm shortly via {confirmation.guestEmail}.
+            {formatCurrency(confirmation.total)}) has been sent to our desk. We will confirm
+            shortly via {confirmation.guestEmail}.
           </p>
           <button
             type="button"

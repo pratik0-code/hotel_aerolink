@@ -1,0 +1,222 @@
+import { promises as fs } from 'fs';
+import path from 'path';
+import { ROOMS, RoomKey } from '@/data/hotel';
+
+export type RoomOccupancyStatus = 'available' | 'occupied';
+export type ReservationStatus = 'pending' | 'confirmed' | 'checked_in' | 'cancelled';
+
+export interface RoomUnit {
+  unitCode: string;
+  floorLabel: string;
+  roomKey: RoomKey;
+  bedType: string;
+  hasAC: boolean;
+  price: number;
+  status: RoomOccupancyStatus;
+}
+
+export interface ReservationRecord {
+  referenceCode: string;
+  roomKey: RoomKey;
+  roomName: string;
+  preferredUnit: string | null;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  guests: number;
+  guestName: string;
+  guestEmail: string;
+  flightNumber: string | null;
+  total: number;
+  status: ReservationStatus;
+  createdAt: string;
+}
+
+interface HotelStoreState {
+  rooms: RoomUnit[];
+  reservations: ReservationRecord[];
+}
+
+const DATA_DIR = path.join(process.cwd(), 'data');
+const STORE_PATH = path.join(DATA_DIR, 'hotel-state.json');
+
+export const DEFAULT_ROOM_UNITS: RoomUnit[] = [
+  {
+    unitCode: '401',
+    floorLabel: '4th Floor',
+    roomKey: 'deluxe',
+    bedType: 'King Size Double + Single Bed',
+    hasAC: true,
+    price: ROOMS.deluxe.price,
+    status: 'available',
+  },
+  {
+    unitCode: '402',
+    floorLabel: '4th Floor',
+    roomKey: 'deluxe',
+    bedType: 'King Size Double',
+    hasAC: true,
+    price: ROOMS.deluxe.price,
+    status: 'available',
+  },
+  {
+    unitCode: '301',
+    floorLabel: '3rd Floor',
+    roomKey: 'deluxe',
+    bedType: 'King Size Double + Single Bed',
+    hasAC: true,
+    price: ROOMS.deluxe.price,
+    status: 'available',
+  },
+  {
+    unitCode: '302',
+    floorLabel: '3rd Floor',
+    roomKey: 'deluxe',
+    bedType: 'King Size Double',
+    hasAC: false,
+    price: ROOMS.deluxe.price,
+    status: 'available',
+  },
+  {
+    unitCode: '201',
+    floorLabel: '2nd Floor',
+    roomKey: 'standard',
+    bedType: 'Master Double + Single Bed',
+    hasAC: true,
+    price: ROOMS.standard.price,
+    status: 'available',
+  },
+  {
+    unitCode: '202',
+    floorLabel: '2nd Floor',
+    roomKey: 'standard',
+    bedType: 'Twin Bed',
+    hasAC: true,
+    price: ROOMS.standard.price,
+    status: 'available',
+  },
+  {
+    unitCode: '203',
+    floorLabel: '2nd Floor',
+    roomKey: 'standard',
+    bedType: 'Master Double',
+    hasAC: true,
+    price: ROOMS.standard.price,
+    status: 'available',
+  },
+  {
+    unitCode: '101',
+    floorLabel: '1st Floor',
+    roomKey: 'standard',
+    bedType: 'Master Double + Single Bed',
+    hasAC: true,
+    price: ROOMS.standard.price,
+    status: 'available',
+  },
+  {
+    unitCode: '102',
+    floorLabel: '1st Floor',
+    roomKey: 'standard',
+    bedType: 'Twin Bed',
+    hasAC: true,
+    price: ROOMS.standard.price,
+    status: 'available',
+  },
+  {
+    unitCode: '103',
+    floorLabel: '1st Floor',
+    roomKey: 'standard',
+    bedType: 'Master Double',
+    hasAC: true,
+    price: ROOMS.standard.price,
+    status: 'available',
+  },
+  {
+    unitCode: 'G-1',
+    floorLabel: 'Ground Floor',
+    roomKey: 'basic',
+    bedType: 'Master Double',
+    hasAC: false,
+    price: ROOMS.basic.price,
+    status: 'available',
+  },
+  {
+    unitCode: 'G-2',
+    floorLabel: 'Ground Floor',
+    roomKey: 'basic',
+    bedType: 'Master Double + Single Bed',
+    hasAC: false,
+    price: ROOMS.basic.price,
+    status: 'available',
+  },
+];
+
+async function readStore(): Promise<HotelStoreState> {
+  try {
+    const raw = await fs.readFile(STORE_PATH, 'utf-8');
+    const parsed = JSON.parse(raw) as Partial<HotelStoreState>;
+    const rooms =
+      Array.isArray(parsed.rooms) && parsed.rooms.length === DEFAULT_ROOM_UNITS.length
+        ? parsed.rooms
+        : DEFAULT_ROOM_UNITS;
+    const reservations = Array.isArray(parsed.reservations) ? parsed.reservations : [];
+    return { rooms, reservations };
+  } catch {
+    const initial: HotelStoreState = {
+      rooms: DEFAULT_ROOM_UNITS,
+      reservations: [],
+    };
+    await writeStore(initial);
+    return initial;
+  }
+}
+
+async function writeStore(state: HotelStoreState): Promise<void> {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.writeFile(STORE_PATH, JSON.stringify(state, null, 2), 'utf-8');
+}
+
+export async function getRoomsState(): Promise<RoomUnit[]> {
+  const store = await readStore();
+  return store.rooms;
+}
+
+export async function updateRoomStatus(
+  unitCode: string,
+  status: RoomOccupancyStatus
+): Promise<RoomUnit | null> {
+  const store = await readStore();
+  const target = store.rooms.find((r) => r.unitCode.toLowerCase() === unitCode.toLowerCase());
+  if (!target) return null;
+
+  target.status = status;
+  await writeStore(store);
+  return target;
+}
+
+export async function getReservations(): Promise<ReservationRecord[]> {
+  const store = await readStore();
+  return store.reservations;
+}
+
+export async function addReservation(record: ReservationRecord): Promise<ReservationRecord> {
+  const store = await readStore();
+  store.reservations.unshift(record);
+  await writeStore(store);
+  return record;
+}
+
+export async function updateReservationStatus(
+  referenceCode: string,
+  status: ReservationStatus
+): Promise<ReservationRecord | null> {
+  const store = await readStore();
+  const target = store.reservations.find(
+    (r) => r.referenceCode.toLowerCase() === referenceCode.toLowerCase()
+  );
+  if (!target) return null;
+
+  target.status = status;
+  await writeStore(store);
+  return target;
+}

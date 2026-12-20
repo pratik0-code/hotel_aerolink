@@ -1,0 +1,113 @@
+{
+  "rooms": [
+    {
+      "unitCode": "401",
+      "floorLabel": "4th Floor",
+      "roomKey": "deluxe",
+      "bedType": "King Size Double + Single Bed",
+      "hasAC": true,
+      "price": 2500,
+      "status": "available"
+    },
+    {
+      "unitCode": "402",
+      "floorLabel": "4th Floor",
+      "roomKey": "deluxe",
+      "bedType": "King Size Double",
+      "hasAC": true,
+      "price": 2500,
+      "status": "available"
+    },
+    {
+      "unitCode": "301",
+      "floorLabel": "3rd Floor",
+      "roomKey": "deluxe",
+      "bedType": "King Size Double + Single Bed",
+      "hasAC": true,
+      "price": 2500,
+      "status": "available"
+    },
+    {
+      "unitCode": "302",
+      "floorLabel": "3rd Floor",
+      "roomKey": "deluxe",
+      "bedType": "King Size Double",
+      "hasAC": false,
+      "price": 2500,
+      "status": "available"
+    },
+    {
+      "unitCode": "201",
+      "floorLabel": "2nd Floor",
+      "roomKey": "standard",
+      "bedType": "Master Double + Single Bed",
+      "hasAC": true,
+      "price": 2000,
+      "status": "available"
+    },
+    {
+      "unitCode": "202",
+      "floorLabel": "2nd Floor",
+      "roomKey": "standard",
+      "bedType": "Twin Bed",
+      "hasAC": true,
+      "price": 2000,
+      "status": "available"
+    },
+    {
+      "unitCode": "203",
+      "floorLabel": "2nd Floor",
+      "roomKey": "standard",
+      "bedType": "Master Double",
+      "hasAC": true,
+      "price": 2000,
+      "status": "available"
+    },
+    {
+      "unitCode": "101",
+      "floorLabel": "1st Floor",
+      "roomKey": "standard",
+      "bedType": "Master Double + Single Bed",
+      "hasAC": true,
+      "price": 2000,
+      "status": "available"
+    },
+    {
+      "unitCode": "102",
+      "floorLabel": "1st Floor",
+      "roomKey": "standard",
+      "bedType": "Twin Bed",
+      "hasAC": true,
+      "price": 2000,
+      "status": "available"
+    },
+    {
+      "unitCode": "103",
+      "floorLabel": "1st Floor",
+      "roomKey": "standard",
+      "bedType": "Master Double",
+      "hasAC": true,
+      "price": 2000,
+      "status": "available"
+    },
+    {
+      "unitCode": "G-1",
+      "floorLabel": "Ground Floor",
+      "roomKey": "basic",
+      "bedType": "Master Double",
+      "hasAC": false,
+      "price": 1500,
+      "status": "available"
+    },
+    {
+      "unitCode": "G-2",
+      "floorLabel": "Ground Floor",
+      "roomKey": "basic",
+      "bedType": "Master Double + Single Bed",
+      "hasAC": false,
+      "price": 1500,
+      "status": "available"
+    }
+  ],
+  "reservations": []
+}
