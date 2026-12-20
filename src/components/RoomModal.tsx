@@ -10,7 +10,7 @@ interface RoomModalProps {
 }
 
 export function RoomModal({ roomKey, onClose, onReserve }: RoomModalProps) {
-  const room = roomKey ? ROOMS[roomKey] : ROOMS.sanctuary;
+  const room = roomKey ? ROOMS[roomKey] : ROOMS.standard;
   const isOpen = roomKey !== null;
 
   return (
@@ -49,14 +49,14 @@ export function RoomModal({ roomKey, onClose, onReserve }: RoomModalProps) {
 
         <div className="room-footer" style={{ marginTop: 'auto' }}>
           <div className="room-price">
-            From <strong>{formatCurrency(room.price)}</strong> / night
+            <strong>{formatCurrency(room.price)}</strong> / night
           </div>
           <button
             type="button"
             className="btn btn-primary"
             onClick={() => onReserve(room.key)}
           >
-            Reserve Sanctuary
+            Book Now
           </button>
         </div>
       </div>

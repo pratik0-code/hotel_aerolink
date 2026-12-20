@@ -42,10 +42,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
           <nav aria-label="Primary Navigation">
             <ul className="nav-links">
               <li>
-                <a href="#ethos">Architecture</a>
-              </li>
-              <li>
-                <a href="#rooms">Sanctuaries</a>
+                <a href="#rooms">Rooms</a>
               </li>
               <li>
                 <a href="#restro-cafe-bar">Restro, Cafe &amp; Bar</a>
@@ -54,17 +51,17 @@ export function Header({ onOpenBooking }: HeaderProps) {
                 <a href="#gallery">Gallery</a>
               </li>
               <li>
-                <a href="#location">Transit</a>
+                <a href="#location">Location</a>
               </li>
               <li>
-                <a href="#contact">Concierge</a>
+                <a href="#contact">Contact</a>
               </li>
             </ul>
           </nav>
 
           <div className="header-actions">
             <button type="button" className="header-reserve-btn" onClick={onOpenBooking}>
-              Reserve Stay
+              Book Now
             </button>
             <button
               type="button"
@@ -83,13 +80,8 @@ export function Header({ onOpenBooking }: HeaderProps) {
       <div className={`mobile-nav-overlay${mobileOpen ? ' is-open' : ''}`} aria-hidden={!mobileOpen}>
         <ul className="mobile-nav-list">
           <li>
-            <a href="#ethos" onClick={() => setMobileOpen(false)}>
-              Architecture
-            </a>
-          </li>
-          <li>
             <a href="#rooms" onClick={() => setMobileOpen(false)}>
-              Sanctuaries
+              Rooms
             </a>
           </li>
           <li>
@@ -104,12 +96,12 @@ export function Header({ onOpenBooking }: HeaderProps) {
           </li>
           <li>
             <a href="#location" onClick={() => setMobileOpen(false)}>
-              Transit &amp; Location
+              Location
             </a>
           </li>
           <li>
             <a href="#contact" onClick={() => setMobileOpen(false)}>
-              Concierge
+              Contact
             </a>
           </li>
         </ul>

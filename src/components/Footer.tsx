@@ -51,8 +51,8 @@ export function Footer() {
           <div>
             <BrandMark />
             <p className="footer-brand-desc">
-              A calm Nepalese architectural sanctuary at Sinamangal Terminal Link 01, Kathmandu.
-              Crafted for effortless Himalayan arrivals and international departures.
+              Warm Nepalese hospitality at Sinamangal Terminal Link 01, Kathmandu—steps from
+              Tribhuvan International Airport.
             </p>
             <div className="footer-social" aria-label="Social media links">
               <a
@@ -90,10 +90,7 @@ export function Footer() {
             <h3 className="footer-heading">Explore</h3>
             <ul className="footer-list">
               <li>
-                <a href="#ethos">Architecture</a>
-              </li>
-              <li>
-                <a href="#rooms">Sanctuaries</a>
+                <a href="#rooms">Rooms</a>
               </li>
               <li>
                 <a href="#restro-cafe-bar">Restro, Cafe &amp; Bar</a>
@@ -102,7 +99,7 @@ export function Footer() {
                 <a href="#gallery">Gallery</a>
               </li>
               <li>
-                <a href="#location">Terminal Access</a>
+                <a href="#location">Location</a>
               </li>
             </ul>
           </div>

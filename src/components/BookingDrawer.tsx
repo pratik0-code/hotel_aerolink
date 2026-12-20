@@ -64,7 +64,7 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
     }
   };
 
-  const room = ROOMS[roomKey] ?? ROOMS.sanctuary;
+  const room = ROOMS[roomKey] ?? ROOMS.standard;
   const nights = calculateNights(checkIn, checkOut);
   const total = room.price * nights;
 
@@ -119,7 +119,7 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
         <div>
           <span className="eyebrow">Direct Reservation</span>
           <h2 className="section-title" id="drawerTitle" style={{ fontSize: '2rem' }}>
-            Reserve Your Stay
+            Book a Room
           </h2>
         </div>
         <button
@@ -162,7 +162,7 @@ export function BookingDrawer({ isOpen, prefill, onClose }: BookingDrawerProps) 
 
           <div className="form-row-2">
             <div className="form-group">
-              <label htmlFor="drawerRoom">Sanctuary</label>
+              <label htmlFor="drawerRoom">Room Type</label>
               <select
                 id="drawerRoom"
                 value={roomKey}

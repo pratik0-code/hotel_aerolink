@@ -20,7 +20,7 @@ export function HotelHomeClient() {
   const [heroCheckIn, setHeroCheckIn] = useState(today);
   const [heroCheckOut, setHeroCheckOut] = useState(tomorrow);
   const [heroGuests, setHeroGuests] = useState('2');
-  const [heroRoomKey, setHeroRoomKey] = useState<RoomKey>('sanctuary');
+  const [heroRoomKey, setHeroRoomKey] = useState<RoomKey>('standard');
 
   // Modals & Drawer state
   const [detailRoomKey, setDetailRoomKey] = useState<RoomKey | null>(null);
@@ -29,7 +29,7 @@ export function HotelHomeClient() {
     checkIn: today,
     checkOut: tomorrow,
     guests: '2',
-    roomKey: 'sanctuary',
+    roomKey: 'standard',
   });
 
   const anyOverlayOpen = detailRoomKey !== null || drawerOpen;
@@ -111,9 +111,8 @@ export function HotelHomeClient() {
                 Stillness beneath <em>the Himalayas.</em>
               </h1>
               <p className="hero-subtitle">
-                A Nepalese architectural sanctuary steps from Tribhuvan International
-                Departures—crafted in hand-troweled lime plaster, smoked Himalayan oak, and
-                triple-glazed calm.
+                A comfortable Kathmandu stay steps from Tribhuvan International
+                Departures—crafted for effortless rest, dining, and warm Nepalese hospitality.
               </p>
             </div>
 
@@ -158,7 +157,7 @@ export function HotelHomeClient() {
                 </select>
               </div>
               <div className="booking-field">
-                <label htmlFor="heroRoomType">Sanctuary</label>
+                <label htmlFor="heroRoomType">Room Type</label>
                 <select
                   id="heroRoomType"
                   value={heroRoomKey}
@@ -179,50 +178,6 @@ export function HotelHomeClient() {
         </section>
 
         <div className="dhaka-band" aria-hidden="true" />
-
-        {/* Philosophy & Architecture */}
-        <section className="ethos-section" id="ethos">
-          <div className="container ethos-grid">
-            <div>
-              <span className="eyebrow">
-                <span className="nepali-script">अतिथि देवो भव</span> · The Philosophy
-              </span>
-              <h2 className="ethos-quote">
-                Rooted in Nepalese warmth, built to dissolve the friction of travel—
-                <span>leaving only alpine light, silence, and unhurried rest.</span>
-              </h2>
-            </div>
-
-            <div className="ethos-details">
-              <p className="lead-copy">
-                Guided by the Sanskrit ethos <em>Atithi Devo Bhava</em>—where every guest is honored
-                as sacred—Hotel Aerolink turns a Kathmandu transit or Himalayan gateway stay into a
-                deliberate pause with warm limestone, Ilam tea rituals, and private skybridge access.
-              </p>
-
-              <div className="ethos-metrics">
-                <div>
-                  <div className="metric-value">04 min</div>
-                  <p className="metric-label">
-                    Private electric shuttle or covered skybridge to TIA International
-                  </p>
-                </div>
-                <div>
-                  <div className="metric-value">38 dB</div>
-                  <p className="metric-label">
-                    Triple-glazed acoustic envelope for whisper-quiet valley sleep
-                  </p>
-                </div>
-                <div>
-                  <div className="metric-value">24 hr</div>
-                  <p className="metric-label">
-                    Flight-aligned check-in with warm Ilam tea &amp; lokta welcome
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* Accommodations */}
         <RoomsSection

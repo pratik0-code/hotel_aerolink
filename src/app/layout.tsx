@@ -16,9 +16,9 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Hotel Aerolink Kathmandu — Nepalese Architectural Sanctuary',
+  title: 'Hotel Aerolink Kathmandu — Airport Hotel & Restro, Cafe & Bar',
   description:
-    'Hotel Aerolink is a quiet Nepalese luxury sanctuary steps from Tribhuvan International Terminal in Kathmandu. Crafted in limestone, Himalayan oak, and acoustic calm.',
+    'Hotel Aerolink is a comfortable hotel steps from Tribhuvan International Airport in Kathmandu, featuring 12 rooms across 5 floors and an all-day Restro, Cafe & Bar.',
 };
 
 export default function RootLayout({

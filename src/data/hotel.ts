@@ -1,5 +1,5 @@
-export type RoomKey = 'sanctuary' | 'horizon' | 'atelier';
-export type RoomFilter = 'all' | 'room' | 'suite' | 'transit';
+export type RoomKey = 'basic' | 'standard' | 'deluxe';
+export type RoomFilter = 'all' | 'basic' | 'standard' | 'deluxe';
 
 export interface Room {
   key: RoomKey;
@@ -9,12 +9,25 @@ export interface Room {
   occupancyLabel: string;
   shortMeta: string;
   price: number;
+  floors: string[];
+  roomCount: number;
+  roomUnits: string[];
   image: string;
   alt: string;
   categories: Exclude<RoomFilter, 'all'>[];
   cardDescription: string;
   description: string;
   amenities: string[];
+}
+
+export interface FloorInfo {
+  id: string;
+  floorLabel: string;
+  roomCount: number;
+  tierLabel: string;
+  roomsSummary: string;
+  price: number;
+  roomKey: RoomKey;
 }
 
 export interface TransitRoute {
@@ -138,81 +151,146 @@ export interface GalleryPhoto {
 }
 
 export const ROOMS: Record<RoomKey, Room> = {
-  sanctuary: {
-    key: 'sanctuary',
-    tag: 'Signature Room',
-    name: 'Mustang Sanctuary',
-    meta: '42 m² · King Bed · 2 Guests',
-    shortMeta: '42 m² · King Bed',
-    occupancyLabel: '2 Guests',
-    price: 280,
+  basic: {
+    key: 'basic',
+    tag: 'Ground Floor · Non A/C',
+    name: 'Basic Room',
+    meta: 'Ground Floor (G-1, G-2) · Non A/C · 2–3 Guests',
+    shortMeta: 'G-1 & G-2 · Non A/C',
+    occupancyLabel: '2–3 Guests',
+    price: 1500,
+    floors: ['Ground Floor'],
+    roomCount: 2,
+    roomUnits: ['G-1: Master Double (Non A/C)', 'G-2: Master Double + Single (Non A/C)'],
     image: '/images/room-sanctuary.jpg',
-    alt: 'Mustang Sanctuary king bedroom at Hotel Aerolink with warm cove lighting, timber headboard, and work desk',
-    categories: ['room', 'transit'],
+    alt: 'Basic Room on the Ground Floor at Hotel Aerolink with warm lighting, comfortable bed, and work desk',
+    categories: ['basic'],
     cardDescription:
-      'Hand-troweled lime plaster, organic linen, hand-loomed Dhaka wool throws, and a limestone rain shower built for effortless post-flight restoration.',
+      'Two ground-floor Non A/C rooms near the restaurant: G-1 (Master Double) and G-2 (Master Double + Single), with hot & cold bathroom and tea/coffee.',
     description:
-      'A serene Kathmandu refuge engineered for rapid recovery between long-haul flights and mountain journeys. Lime-washed walls, hand-loomed Dhaka wool accents, blackout drapery, and 38 dB acoustic glazing ensure uninterrupted rest.',
+      'Located on the Ground Floor right next to the restaurant with 2 Non A/C rooms—G-1 (Master Double) and G-2 (Master Double + Single Bed). All rooms include hot & cold en-suite bathroom, hot water, and coffee & black/green tea.',
     amenities: [
-      '38 dB Acoustic Glazing',
-      'Hand-Loomed Dhaka Throw',
-      'Limestone Rain Shower',
-      'Ilam Welcome Tea Ritual',
-      'In-Room Restro & Cafe Service',
-      '24-Hour Flight Check-In',
+      'Rooms G-1 (Double) & G-2 (Double + Single)',
+      'Non A/C · Ground Floor Access',
+      'En-Suite Hot & Cold Bathroom',
+      'Hot Water Supply',
+      'Coffee & Black / Green Tea',
+      'Steps from On-Site Restaurant',
     ],
   },
-  horizon: {
-    key: 'horizon',
-    tag: 'Panoramic Suite',
-    name: 'Himalayan Horizon Suite',
-    meta: '68 m² · Separate Lounge · Up to 3 Guests',
-    shortMeta: '68 m² · Separate Lounge',
-    occupancyLabel: 'Up to 3 Guests',
-    price: 460,
-    image: '/images/room-horizon.jpg',
-    alt: 'Himalayan Horizon Suite at Hotel Aerolink featuring corner skyline windows, lounge seating, and king bed',
-    categories: ['suite'],
-    cardDescription:
-      'Floor-to-ceiling valley and runway vistas framed in smoked Himalayan oak, featuring a sculptural living salon, deep soaking tub, and private EV transfer.',
-    description:
-      'Expansive corner panoramas overlooking the Kathmandu Valley ridge and runway horizon. Includes a smoked-oak living salon, honed stone table, Himalayan mineral soaking tub, and private chauffeur terminal pickup.',
-    amenities: [
-      'Valley & Runway Vista',
-      'Smoked Oak Living Salon',
-      'Himalayan Mineral Tub',
-      'Private EV Gate Transfer',
-      'In-Room Cafe & Bar Service',
-      'Lokta & Brass Writing Desk',
+  standard: {
+    key: 'standard',
+    tag: '1st & 2nd Floor · A/C',
+    name: 'Standard Room',
+    meta: '1st & 2nd Floor (101–103, 201–203) · A/C · 2–3 Guests',
+    shortMeta: '101–103 & 201–203 · A/C',
+    occupancyLabel: '2–3 Guests',
+    price: 2000,
+    floors: ['1st Floor', '2nd Floor'],
+    roomCount: 6,
+    roomUnits: [
+      '101 & 201: Master Double + Single Bed A/C',
+      '102 & 202: Twin Bed A/C',
+      '103 & 203: Master Double A/C',
     ],
-  },
-  atelier: {
-    key: 'atelier',
-    tag: 'Corner Residence',
-    name: 'Patan Atelier Residence',
-    meta: '84 m² · Lounge Alcove · Up to 4 Guests',
-    shortMeta: '84 m² · Lounge Alcove',
-    occupancyLabel: 'Up to 4 Guests',
-    price: 620,
     image: '/images/room-atelier.jpg',
-    alt: 'Patan Atelier Residence at Hotel Aerolink with dual beds, warm recessed ceiling lighting, and writing desk',
-    categories: ['suite', 'transit'],
+    alt: 'Standard Room on the 1st and 2nd Floors at Hotel Aerolink with warm recessed lighting and writing desk',
+    categories: ['standard'],
     cardDescription:
-      'Dual-aspect daylight, private honed-stone lounge alcove, hammered Patan brass accents, in-room cafe & bar service, and guaranteed late departure until 18:00.',
+      'Six air-conditioned rooms across the 1st & 2nd floors (101–103, 201–203) with Master Double, Twin Bed, or Master Double + Single configurations.',
     description:
-      'Our flagship Kathmandu transit residence crafted for executives, trekkers, and unhurried stopovers. Dual-aspect light, a four-seat stone lounge alcove, Patan brass accents, pashmina garment care, and guaranteed 18:00 checkout.',
+      'Spanning the 1st Floor (101, 102, 103) and 2nd Floor (201, 202, 203), all six Standard Rooms feature A/C, flexible bed layouts (Master Double, Twin Bed, or Master Double + Single), hot & cold bathroom, hot water, and coffee & black/green tea.',
     amenities: [
-      'Dual-Aspect Corner Light',
-      'Stone Lounge & Tea Alcove',
-      'Guaranteed 18:00 Checkout',
-      'Pashmina & Garment Care',
-      'Private Terminal Escort',
-      'In-Room Espresso & Mini Bar',
+      'Air Conditioning (A/C)',
+      '101 & 201: Master Double + Single',
+      '102 & 202: Twin Bed A/C',
+      '103 & 203: Master Double A/C',
+      'En-Suite Hot & Cold Bathroom',
+      'Hot Water & Coffee / Black & Green Tea',
+    ],
+  },
+  deluxe: {
+    key: 'deluxe',
+    tag: '3rd & 4th Floor · A/C',
+    name: 'Deluxe Room',
+    meta: '3rd & 4th Floor (301–302, 401–402) · King Size · 2–3 Guests',
+    shortMeta: '301–302 & 401–402 · King',
+    occupancyLabel: '2–3 Guests',
+    price: 2500,
+    floors: ['3rd Floor', '4th Floor'],
+    roomCount: 4,
+    roomUnits: [
+      '301 & 401: King Size Double + Single Bed A/C',
+      '302: King Size Double',
+      '402: King Size Double A/C',
+    ],
+    image: '/images/room-horizon.jpg',
+    alt: 'Deluxe Room on the 3rd and 4th Floors at Hotel Aerolink featuring wide windows, lounge seating, and king bed',
+    categories: ['deluxe'],
+    cardDescription:
+      'Four upper-floor King Size rooms across the 3rd & 4th floors (301, 302, 401, 402) with single-bed options, hairdryer, hot & cold bath, and tea/coffee.',
+    description:
+      'Our top-tier upper-floor rooms across the 3rd Floor (301, 302) and 4th Floor (401, 402). Featuring King Size Double beds—with an extra Single Bed in 301 and 401—plus A/C, hairdryer, en-suite hot & cold bathroom, hot water, and coffee & black/green tea.',
+    amenities: [
+      '301 & 401: King Size Double + Single A/C',
+      '302 & 402: King Size Double',
+      'Air Conditioning (A/C)',
+      'Hairdryer Included',
+      'En-Suite Hot & Cold Bathroom',
+      'Hot Water & Coffee / Black & Green Tea',
     ],
   },
 };
 
-export const ROOM_LIST: Room[] = [ROOMS.sanctuary, ROOMS.horizon, ROOMS.atelier];
+export const ROOM_LIST: Room[] = [ROOMS.basic, ROOMS.standard, ROOMS.deluxe];
+
+export const FLOOR_DIRECTORY: FloorInfo[] = [
+  {
+    id: 'floor-4',
+    floorLabel: '4th Floor',
+    roomCount: 2,
+    tierLabel: 'Deluxe Rooms · A/C',
+    roomsSummary: '401 King Double + Single · 402 King Double',
+    price: 2500,
+    roomKey: 'deluxe',
+  },
+  {
+    id: 'floor-3',
+    floorLabel: '3rd Floor',
+    roomCount: 2,
+    tierLabel: 'Deluxe Rooms',
+    roomsSummary: '301 King Double + Single A/C · 302 King Double',
+    price: 2500,
+    roomKey: 'deluxe',
+  },
+  {
+    id: 'floor-2',
+    floorLabel: '2nd Floor',
+    roomCount: 3,
+    tierLabel: 'Standard Rooms · A/C',
+    roomsSummary: '201 Double + Single · 202 Twin · 203 Master Double',
+    price: 2000,
+    roomKey: 'standard',
+  },
+  {
+    id: 'floor-1',
+    floorLabel: '1st Floor',
+    roomCount: 3,
+    tierLabel: 'Standard Rooms · A/C',
+    roomsSummary: '101 Double + Single · 102 Twin · 103 Master Double',
+    price: 2000,
+    roomKey: 'standard',
+  },
+  {
+    id: 'floor-0',
+    floorLabel: 'Ground Floor',
+    roomCount: 2,
+    tierLabel: 'Basic Rooms · Non A/C',
+    roomsSummary: 'G-1 Master Double · G-2 Double + Single',
+    price: 1500,
+    roomKey: 'basic',
+  },
+];
 
 export const HOTEL_GALLERY: GalleryPhoto[] = [
   {
@@ -360,5 +438,5 @@ export function calculateNights(checkIn: string, checkOut: string): number {
 }
 
 export function formatCurrency(amount: number): string {
-  return `$${amount.toLocaleString('en-US')}`;
+  return `NPR ${amount.toLocaleString('en-US')}`;
 }

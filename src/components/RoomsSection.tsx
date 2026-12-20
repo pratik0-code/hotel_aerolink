@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { ROOM_LIST, RoomFilter, RoomKey, formatCurrency } from '@/data/hotel';
+import { FLOOR_DIRECTORY, ROOM_LIST, RoomFilter, RoomKey, formatCurrency } from '@/data/hotel';
 
 interface RoomsSectionProps {
   onSelectRoomDetail: (roomKey: RoomKey) => void;
@@ -10,10 +10,10 @@ interface RoomsSectionProps {
 }
 
 const FILTERS: { key: RoomFilter; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'room', label: 'Rooms' },
-  { key: 'suite', label: 'Suites' },
-  { key: 'transit', label: 'Day-Transit' },
+  { key: 'all', label: 'All (12 Rooms)' },
+  { key: 'basic', label: 'Ground Floor' },
+  { key: 'standard', label: '1st & 2nd Floor' },
+  { key: 'deluxe', label: '3rd & 4th Floor' },
 ];
 
 export function RoomsSection({ onSelectRoomDetail, onSelectBookRoom }: RoomsSectionProps) {
@@ -72,7 +72,7 @@ export function RoomsSection({ onSelectRoomDetail, onSelectBookRoom }: RoomsSect
                 <p className="room-desc">{room.cardDescription}</p>
                 <div className="room-footer">
                   <div className="room-price">
-                    From <strong>{formatCurrency(room.price)}</strong> / night
+                    <strong>{formatCurrency(room.price)}</strong> / night
                   </div>
                   <div className="room-actions">
                     <button
@@ -95,6 +95,32 @@ export function RoomsSection({ onSelectRoomDetail, onSelectBookRoom }: RoomsSect
               </div>
             </article>
           ))}
+        </div>
+
+        <div className="floor-directory" aria-label="Floor by floor room directory">
+          <div className="floor-directory-header">
+            <span className="eyebrow">5 Floors · 12 Rooms Total</span>
+            <p className="floor-directory-note">
+              Ground Floor to 4th Floor — transparent nightly rates in NPR
+            </p>
+          </div>
+          <div className="floor-directory-grid">
+            {FLOOR_DIRECTORY.map((floor) => (
+              <button
+                key={floor.id}
+                type="button"
+                className="floor-pill"
+                onClick={() => onSelectBookRoom(floor.roomKey)}
+              >
+                <span className="floor-pill-name">{floor.floorLabel}</span>
+                <span className="floor-pill-meta">
+                  {floor.roomCount} Rooms · {floor.tierLabel}
+                </span>
+                <span className="floor-pill-units">{floor.roomsSummary}</span>
+                <span className="floor-pill-price">{formatCurrency(floor.price)} / night</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </section>
