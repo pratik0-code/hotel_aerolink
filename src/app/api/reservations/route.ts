@@ -103,9 +103,15 @@ export async function POST(request: Request) {
     await addReservation(record);
 
     return NextResponse.json(record, { status: 201 });
-  } catch {
+  } catch (err) {
+    console.error('Reservation POST error:', err);
+    const detail = err instanceof Error ? err.message : '';
     return NextResponse.json(
-      { error: 'Unable to process reservation request.' },
+      {
+        error: detail
+          ? `Unable to process reservation request: ${detail}`
+          : 'Unable to process reservation request.',
+      },
       { status: 400 }
     );
   }

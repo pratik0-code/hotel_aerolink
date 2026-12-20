@@ -37,8 +37,11 @@ interface HotelStoreState {
   reservations: ReservationRecord[];
 }
 
-const DATA_DIR = path.join(process.cwd(), 'data');
-const STORE_PATH = path.join(DATA_DIR, 'hotel-state.json');
+const PRIMARY_DATA_DIR = path.join(process.cwd(), 'data');
+const FALLBACK_DATA_DIR = path.join('/tmp', 'hotel-aerolink-data');
+const STORE_FILENAME = 'hotel-state.json';
+
+let memoryFallbackState: HotelStoreState | null = null;
 
 export const DEFAULT_ROOM_UNITS: RoomUnit[] = [
   {
@@ -152,28 +155,46 @@ export const DEFAULT_ROOM_UNITS: RoomUnit[] = [
 ];
 
 async function readStore(): Promise<HotelStoreState> {
-  try {
-    const raw = await fs.readFile(STORE_PATH, 'utf-8');
-    const parsed = JSON.parse(raw) as Partial<HotelStoreState>;
-    const rooms =
-      Array.isArray(parsed.rooms) && parsed.rooms.length === DEFAULT_ROOM_UNITS.length
-        ? parsed.rooms
-        : DEFAULT_ROOM_UNITS;
-    const reservations = Array.isArray(parsed.reservations) ? parsed.reservations : [];
-    return { rooms, reservations };
-  } catch {
-    const initial: HotelStoreState = {
-      rooms: DEFAULT_ROOM_UNITS,
-      reservations: [],
-    };
-    await writeStore(initial);
-    return initial;
+  for (const dir of [PRIMARY_DATA_DIR, FALLBACK_DATA_DIR]) {
+    try {
+      const raw = await fs.readFile(path.join(dir, STORE_FILENAME), 'utf-8');
+      const parsed = JSON.parse(raw) as Partial<HotelStoreState>;
+      const rooms =
+        Array.isArray(parsed.rooms) && parsed.rooms.length === DEFAULT_ROOM_UNITS.length
+          ? parsed.rooms
+          : DEFAULT_ROOM_UNITS;
+      const reservations = Array.isArray(parsed.reservations) ? parsed.reservations : [];
+      const state = { rooms, reservations };
+      memoryFallbackState = state;
+      return state;
+    } catch {
+      // Try next location
+    }
   }
+
+  if (memoryFallbackState) {
+    return memoryFallbackState;
+  }
+
+  const initial: HotelStoreState = {
+    rooms: DEFAULT_ROOM_UNITS.map((r) => ({ ...r })),
+    reservations: [],
+  };
+  await writeStore(initial);
+  return initial;
 }
 
 async function writeStore(state: HotelStoreState): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(STORE_PATH, JSON.stringify(state, null, 2), 'utf-8');
+  memoryFallbackState = state;
+  for (const dir of [PRIMARY_DATA_DIR, FALLBACK_DATA_DIR]) {
+    try {
+      await fs.mkdir(dir, { recursive: true });
+      await fs.writeFile(path.join(dir, STORE_FILENAME), JSON.stringify(state, null, 2), 'utf-8');
+      return;
+    } catch {
+      // Try fallback directory if primary is read-only
+    }
+  }
 }
 
 export async function getRoomsState(): Promise<RoomUnit[]> {
