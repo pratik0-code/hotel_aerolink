@@ -53,6 +53,16 @@ export function AdminDashboardClient() {
       const roomsData = await roomsRes.json();
       const reservationsData = await reservationsRes.json();
 
+      if (!roomsRes.ok) {
+        setErrorMsg(roomsData.error || 'Failed to load rooms.');
+      } else if (!reservationsRes.ok) {
+        setErrorMsg(reservationsData.error || 'Failed to load reservations.');
+      } else if (roomsData.storage?.isVercelWithoutRedis) {
+        setErrorMsg(
+          'Vercel persistent storage is not connected yet. Add Upstash Redis in Vercel Storage (UPSTASH_REDIS_REST_URL & UPSTASH_REDIS_REST_TOKEN) and redeploy so changes persist.'
+        );
+      }
+
       if (Array.isArray(roomsData.rooms)) {
         setRooms(roomsData.rooms);
       }
