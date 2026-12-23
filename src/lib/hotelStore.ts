@@ -45,8 +45,50 @@ interface HotelStoreState {
 const PRIMARY_DATA_DIR = path.join(process.cwd(), 'data');
 const FALLBACK_DATA_DIR = path.join('/tmp', 'hotel-aerolink-data');
 const STORE_FILENAME = 'hotel-state.json';
+const REDIS_STORE_KEY = 'hotel-aerolink:state';
 
 let memoryFallbackState: HotelStoreState | null = null;
+
+function getRedisConfig(): { url: string; token: string } | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  if (!url || !token) return null;
+  return { url: url.replace(/\/+$/, ''), token };
+}
+
+async function redisCommand<T = unknown>(
+  config: { url: string; token: string },
+  command: string[]
+): Promise<T> {
+  const res = await fetch(config.url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${config.token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(command),
+    cache: 'no-store',
+  });
+
+  if (!res.ok) {
+    throw new Error(`Redis request failed with status ${res.status}`);
+  }
+
+  const data = (await res.json()) as { result?: T; error?: string };
+  if (data.error) {
+    throw new Error(data.error);
+  }
+  return data.result as T;
+}
+
+function normalizeStoreState(parsed: Partial<HotelStoreState> | null | undefined): HotelStoreState {
+  const rooms =
+    Array.isArray(parsed?.rooms) && parsed.rooms.length === DEFAULT_ROOM_UNITS.length
+      ? parsed.rooms
+      : DEFAULT_ROOM_UNITS.map((r) => ({ ...r }));
+  const reservations = Array.isArray(parsed?.reservations) ? parsed.reservations : [];
+  return { rooms, reservations };
+}
 
 export const DEFAULT_ROOM_UNITS: RoomUnit[] = [
   {
@@ -159,22 +201,42 @@ export const DEFAULT_ROOM_UNITS: RoomUnit[] = [
   },
 ];
 
-async function readStore(): Promise<HotelStoreState> {
+async function readFileStore(): Promise<HotelStoreState | null> {
   for (const dir of [PRIMARY_DATA_DIR, FALLBACK_DATA_DIR]) {
     try {
       const raw = await fs.readFile(path.join(dir, STORE_FILENAME), 'utf-8');
       const parsed = JSON.parse(raw) as Partial<HotelStoreState>;
-      const rooms =
-        Array.isArray(parsed.rooms) && parsed.rooms.length === DEFAULT_ROOM_UNITS.length
-          ? parsed.rooms
-          : DEFAULT_ROOM_UNITS;
-      const reservations = Array.isArray(parsed.reservations) ? parsed.reservations : [];
-      const state = { rooms, reservations };
-      memoryFallbackState = state;
-      return state;
+      return normalizeStoreState(parsed);
     } catch {
       // Try next location
     }
+  }
+  return null;
+}
+
+async function readStore(): Promise<HotelStoreState> {
+  const redis = getRedisConfig();
+  if (redis) {
+    const raw = await redisCommand<string | null>(redis, ['GET', REDIS_STORE_KEY]);
+    if (raw) {
+      const state = normalizeStoreState(JSON.parse(raw) as Partial<HotelStoreState>);
+      memoryFallbackState = state;
+      return state;
+    }
+
+    const seed = (await readFileStore()) ?? {
+      rooms: DEFAULT_ROOM_UNITS.map((r) => ({ ...r })),
+      reservations: [],
+    };
+    await redisCommand(redis, ['SET', REDIS_STORE_KEY, JSON.stringify(seed)]);
+    memoryFallbackState = seed;
+    return seed;
+  }
+
+  const fileState = await readFileStore();
+  if (fileState) {
+    memoryFallbackState = fileState;
+    return fileState;
   }
 
   if (memoryFallbackState) {
@@ -191,6 +253,12 @@ async function readStore(): Promise<HotelStoreState> {
 
 async function writeStore(state: HotelStoreState): Promise<void> {
   memoryFallbackState = state;
+  const redis = getRedisConfig();
+  if (redis) {
+    await redisCommand(redis, ['SET', REDIS_STORE_KEY, JSON.stringify(state)]);
+    return;
+  }
+
   for (const dir of [PRIMARY_DATA_DIR, FALLBACK_DATA_DIR]) {
     try {
       await fs.mkdir(dir, { recursive: true });
