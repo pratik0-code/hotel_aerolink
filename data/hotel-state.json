@@ -109,5 +109,25 @@
       "status": "available"
     }
   ],
-  "reservations": []
+  "reservations": [
+    {
+      "referenceCode": "AER-IXL4",
+      "roomKey": "standard",
+      "roomName": "Standard Room",
+      "preferredUnit": "201",
+      "checkIn": "2026-12-22",
+      "checkOut": "2026-12-23",
+      "nights": 1,
+      "guests": 2,
+      "guestName": "Pratik Fuyal",
+      "guestEmail": "fuyalpratik@gmail.com",
+      "flightNumber": null,
+      "total": 2000,
+      "status": "pending",
+      "paymentMethod": "online_gateway",
+      "paymentStatus": "pending_gateway",
+      "paymentReference": "PAY-AER-IXL4-MXYJ0DF8",
+      "createdAt": "2026-12-22T09:53:27.043Z"
+    }
+  ]
 }

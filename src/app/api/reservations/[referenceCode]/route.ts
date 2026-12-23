@@ -1,14 +1,16 @@
 import { NextResponse } from 'next/server';
 import { isAdminAuthenticated } from '@/lib/adminAuth';
-import { ReservationStatus, updateReservationStatus } from '@/lib/hotelStore';
+import { PaymentStatus, ReservationStatus, updateReservation } from '@/lib/hotelStore';
 
 export const runtime = 'nodejs';
 
 interface UpdateReservationPayload {
   status?: ReservationStatus;
+  paymentStatus?: PaymentStatus;
 }
 
 const VALID_STATUSES: ReservationStatus[] = ['pending', 'confirmed', 'checked_in', 'cancelled'];
+const VALID_PAYMENT_STATUSES: PaymentStatus[] = ['unpaid', 'pending_gateway', 'paid', 'failed'];
 
 export async function PATCH(
   request: Request,
@@ -22,11 +24,20 @@ export async function PATCH(
     const { referenceCode } = await context.params;
     const body = (await request.json()) as UpdateReservationPayload;
 
-    if (!body.status || !VALID_STATUSES.includes(body.status)) {
+    if (body.status && !VALID_STATUSES.includes(body.status)) {
       return NextResponse.json({ error: 'Invalid reservation status.' }, { status: 400 });
     }
+    if (body.paymentStatus && !VALID_PAYMENT_STATUSES.includes(body.paymentStatus)) {
+      return NextResponse.json({ error: 'Invalid payment status.' }, { status: 400 });
+    }
+    if (!body.status && !body.paymentStatus) {
+      return NextResponse.json({ error: 'No valid update fields provided.' }, { status: 400 });
+    }
 
-    const updated = await updateReservationStatus(decodeURIComponent(referenceCode), body.status);
+    const updated = await updateReservation(decodeURIComponent(referenceCode), {
+      status: body.status,
+      paymentStatus: body.paymentStatus,
+    });
     if (!updated) {
       return NextResponse.json({ error: 'Reservation not found.' }, { status: 404 });
     }

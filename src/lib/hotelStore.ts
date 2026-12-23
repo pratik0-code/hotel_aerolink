@@ -4,6 +4,8 @@ import { ROOMS, RoomKey } from '@/data/hotel';
 
 export type RoomOccupancyStatus = 'available' | 'occupied';
 export type ReservationStatus = 'pending' | 'confirmed' | 'checked_in' | 'cancelled';
+export type PaymentMethod = 'pay_at_hotel' | 'online_gateway';
+export type PaymentStatus = 'unpaid' | 'pending_gateway' | 'paid' | 'failed';
 
 export interface RoomUnit {
   unitCode: string;
@@ -29,6 +31,9 @@ export interface ReservationRecord {
   flightNumber: string | null;
   total: number;
   status: ReservationStatus;
+  paymentMethod?: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paymentReference?: string | null;
   createdAt: string;
 }
 
@@ -227,9 +232,25 @@ export async function addReservation(record: ReservationRecord): Promise<Reserva
   return record;
 }
 
-export async function updateReservationStatus(
+export async function getReservationByReference(
+  referenceCode: string
+): Promise<ReservationRecord | null> {
+  const store = await readStore();
+  return (
+    store.reservations.find(
+      (r) => r.referenceCode.toLowerCase() === referenceCode.toLowerCase()
+    ) ?? null
+  );
+}
+
+export async function updateReservation(
   referenceCode: string,
-  status: ReservationStatus
+  updates: {
+    status?: ReservationStatus;
+    paymentMethod?: PaymentMethod;
+    paymentStatus?: PaymentStatus;
+    paymentReference?: string | null;
+  }
 ): Promise<ReservationRecord | null> {
   const store = await readStore();
   const target = store.reservations.find(
@@ -237,7 +258,18 @@ export async function updateReservationStatus(
   );
   if (!target) return null;
 
-  target.status = status;
+  if (updates.status !== undefined) target.status = updates.status;
+  if (updates.paymentMethod !== undefined) target.paymentMethod = updates.paymentMethod;
+  if (updates.paymentStatus !== undefined) target.paymentStatus = updates.paymentStatus;
+  if (updates.paymentReference !== undefined) target.paymentReference = updates.paymentReference;
+
   await writeStore(store);
   return target;
+}
+
+export async function updateReservationStatus(
+  referenceCode: string,
+  status: ReservationStatus
+): Promise<ReservationRecord | null> {
+  return updateReservation(referenceCode, { status });
 }

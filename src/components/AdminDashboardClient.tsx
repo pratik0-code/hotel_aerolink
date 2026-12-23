@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { formatCurrency } from '@/data/hotel';
+import { AdminLoginForm } from './AdminLoginForm';
 import type {
+  PaymentStatus,
   ReservationRecord,
   ReservationStatus,
   RoomOccupancyStatus,
@@ -20,14 +21,21 @@ const STATUS_LABELS: Record<ReservationStatus, string> = {
   cancelled: 'Cancelled',
 };
 
+const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  unpaid: 'Pay at Hotel',
+  pending_gateway: 'Pending Gateway',
+  paid: 'Paid',
+  failed: 'Failed',
+};
+
 export function AdminDashboardClient() {
-  const router = useRouter();
   const [rooms, setRooms] = useState<RoomUnit[]>([]);
   const [reservations, setReservations] = useState<ReservationRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyUnit, setBusyUnit] = useState<string | null>(null);
   const [busyRef, setBusyRef] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
+  const [needsLogin, setNeedsLogin] = useState(false);
 
   const loadAll = useCallback(async () => {
     setErrorMsg('');
@@ -36,6 +44,11 @@ export function AdminDashboardClient() {
         fetch('/api/rooms', { cache: 'no-store' }),
         fetch('/api/reservations', { cache: 'no-store' }),
       ]);
+
+      if (reservationsRes.status === 401) {
+        setNeedsLogin(true);
+        return;
+      }
 
       const roomsData = await roomsRes.json();
       const reservationsData = await reservationsRes.json();
@@ -85,7 +98,10 @@ export function AdminDashboardClient() {
     }
   };
 
-  const handleReservationStatus = async (referenceCode: string, status: ReservationStatus) => {
+  const handleReservationUpdate = async (
+    referenceCode: string,
+    updates: { status?: ReservationStatus; paymentStatus?: PaymentStatus }
+  ) => {
     setBusyRef(referenceCode);
     setErrorMsg('');
 
@@ -93,12 +109,12 @@ export function AdminDashboardClient() {
       const res = await fetch(`/api/reservations/${encodeURIComponent(referenceCode)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify(updates),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || 'Could not update booking status.');
+        setErrorMsg(data.error || 'Could not update booking.');
         return;
       }
 
@@ -114,12 +130,16 @@ export function AdminDashboardClient() {
 
   const handleSignOut = async () => {
     await fetch('/api/admin/logout', { method: 'POST' });
-    router.refresh();
+    window.location.href = '/admin';
   };
 
   const availableCount = rooms.filter((r) => r.status === 'available').length;
   const occupiedCount = rooms.filter((r) => r.status === 'occupied').length;
   const pendingCount = reservations.filter((r) => r.status === 'pending').length;
+
+  if (needsLogin) {
+    return <AdminLoginForm />;
+  }
 
   return (
     <div className="admin-shell">
@@ -270,6 +290,7 @@ export function AdminDashboardClient() {
                     <th>Room</th>
                     <th>Stay</th>
                     <th>Total</th>
+                    <th>Payment</th>
                     <th>Status</th>
                   </tr>
                 </thead>
@@ -306,14 +327,35 @@ export function AdminDashboardClient() {
                       </td>
                       <td>
                         <select
+                          aria-label={`Payment status for ${res.referenceCode}`}
+                          value={res.paymentStatus ?? 'unpaid'}
+                          disabled={busyRef === res.referenceCode}
+                          onChange={(e) =>
+                            handleReservationUpdate(res.referenceCode, {
+                              paymentStatus: e.target.value as PaymentStatus,
+                            })
+                          }
+                          className="admin-status-select"
+                        >
+                          {(Object.keys(PAYMENT_STATUS_LABELS) as PaymentStatus[]).map((key) => (
+                            <option key={key} value={key}>
+                              {PAYMENT_STATUS_LABELS[key]}
+                            </option>
+                          ))}
+                        </select>
+                        {res.paymentReference && (
+                          <div className="admin-subtext">{res.paymentReference}</div>
+                        )}
+                      </td>
+                      <td>
+                        <select
                           aria-label={`Status for ${res.referenceCode}`}
                           value={res.status}
                           disabled={busyRef === res.referenceCode}
                           onChange={(e) =>
-                            handleReservationStatus(
-                              res.referenceCode,
-                              e.target.value as ReservationStatus
-                            )
+                            handleReservationUpdate(res.referenceCode, {
+                              status: e.target.value as ReservationStatus,
+                            })
                           }
                           className="admin-status-select"
                         >

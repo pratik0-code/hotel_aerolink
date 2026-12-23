@@ -22,12 +22,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid username or password.' }, { status: 401 });
     }
 
+    const isHttps =
+      request.headers.get('x-forwarded-proto') === 'https' ||
+      request.url.startsWith('https://');
+
     const token = createSessionToken(username.trim());
     const response = NextResponse.json({ ok: true }, { status: 200 });
     response.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      secure: isHttps,
       path: '/',
       maxAge: 60 * 60 * 12,
     });

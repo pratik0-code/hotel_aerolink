@@ -10,7 +10,7 @@ import {
   formatCurrency,
   toDateInputValue,
 } from '@/data/hotel';
-import type { RoomUnit } from '@/lib/hotelStore';
+import type { PaymentMethod, PaymentStatus, RoomUnit } from '@/lib/hotelStore';
 
 export interface BookingPrefill {
   checkIn: string;
@@ -38,7 +38,13 @@ interface ConfirmationState {
   total: number;
   guestName: string;
   guestEmail: string;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  paymentReference?: string | null;
+  paymentMessage?: string;
 }
+
+type DrawerStep = 'details' | 'payment' | 'confirmed';
 
 export function BookingDrawer({
   isOpen,
@@ -55,6 +61,8 @@ export function BookingDrawer({
   const [guestName, setGuestName] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
   const [flightNumber, setFlightNumber] = useState('');
+  const [step, setStep] = useState<DrawerStep>('details');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('online_gateway');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmation, setConfirmation] = useState<ConfirmationState | null>(null);
@@ -65,6 +73,7 @@ export function BookingDrawer({
     setGuests(prefill.guests);
     setRoomKey(prefill.roomKey);
     setPreferredUnit(prefill.preferredUnit ?? '');
+    setStep('details');
     setConfirmation(null);
     setErrorMsg('');
   }, [prefill, isOpen]);
@@ -88,8 +97,24 @@ export function BookingDrawer({
     ? toDateInputValue(addDays(new Date(`${checkIn}T00:00:00`), 1))
     : toDateInputValue(addDays(new Date(), 1));
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleContinueToPayment = (e: FormEvent) => {
     e.preventDefault();
+    setErrorMsg('');
+
+    if (!checkIn || !checkOut || checkOut <= checkIn) {
+      setErrorMsg('Check-out date must be after check-in date.');
+      return;
+    }
+
+    if (!guestName.trim() || !guestEmail.trim()) {
+      setErrorMsg('Please provide your full name and email address.');
+      return;
+    }
+
+    setStep('payment');
+  };
+
+  const handleConfirmAndPay = async () => {
     setSubmitting(true);
     setErrorMsg('');
 
@@ -106,6 +131,7 @@ export function BookingDrawer({
           guestName,
           guestEmail,
           flightNumber,
+          paymentMethod,
         }),
       });
 
@@ -115,10 +141,38 @@ export function BookingDrawer({
         return;
       }
 
-      setConfirmation(data);
+      const paymentRes = await fetch('/api/payments/initiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          referenceCode: data.referenceCode,
+          paymentMethod,
+        }),
+      });
+
+      const paymentData = await paymentRes.json();
+      if (!paymentRes.ok) {
+        setErrorMsg(paymentData.error || 'Booking created, but payment setup failed.');
+        return;
+      }
+
+      if (paymentData.payment?.checkoutUrl) {
+        onReservationCreated?.();
+        window.location.href = paymentData.payment.checkoutUrl;
+        return;
+      }
+
+      setConfirmation({
+        ...data,
+        paymentMethod: paymentData.payment?.paymentMethod ?? paymentMethod,
+        paymentStatus: paymentData.payment?.paymentStatus ?? 'unpaid',
+        paymentReference: paymentData.payment?.paymentReference ?? null,
+        paymentMessage: paymentData.payment?.message,
+      });
+      setStep('confirmed');
       onReservationCreated?.();
     } catch {
-      setErrorMsg('Network error while submitting your reservation.');
+      setErrorMsg('Network error while confirming your booking.');
     } finally {
       setSubmitting(false);
     }
@@ -150,8 +204,22 @@ export function BookingDrawer({
         </button>
       </div>
 
-      {!confirmation ? (
-        <form className="drawer-form" onSubmit={handleSubmit}>
+      {step !== 'confirmed' && (
+        <div className="drawer-steps" aria-label="Booking steps">
+          <span className={`drawer-step${step === 'details' ? ' is-active' : ' is-done'}`}>
+            1. Stay &amp; Guest
+          </span>
+          <span className="drawer-step-sep" aria-hidden="true">
+            &rarr;
+          </span>
+          <span className={`drawer-step${step === 'payment' ? ' is-active' : ''}`}>
+            2. Confirm &amp; Payment
+          </span>
+        </div>
+      )}
+
+      {step === 'details' && (
+        <form className="drawer-form" onSubmit={handleContinueToPayment}>
           <div className="form-row-2">
             <div className="form-group">
               <label htmlFor="drawerCheckIn">Check-In</label>
@@ -296,33 +364,172 @@ export function BookingDrawer({
             type="submit"
             className="btn btn-primary"
             style={{ width: '100%', marginTop: '0.5rem' }}
-            disabled={submitting}
           >
-            {submitting ? 'Confirming Request...' : 'Confirm Booking Request'}
+            Continue to Confirm &amp; Payment
           </button>
         </form>
-      ) : (
+      )}
+
+      {step === 'payment' && (
+        <div className="drawer-form">
+          <div className="summary-box">
+            <div className="summary-line">
+              <span>Guest</span>
+              <span>
+                {guestName} ({guests} {Number(guests) === 1 ? 'Guest' : 'Guests'})
+              </span>
+            </div>
+            <div className="summary-line">
+              <span>Stay</span>
+              <span>
+                {checkIn} &rarr; {checkOut} ({nights} {nights === 1 ? 'night' : 'nights'})
+              </span>
+            </div>
+            <div className="summary-line">
+              <span>Room</span>
+              <span>
+                {room.name}
+                {preferredUnit ? ` · Room ${preferredUnit}` : ''}
+              </span>
+            </div>
+            <div className="summary-total">
+              <span>Total Payable</span>
+              <span>{formatCurrency(total)}</span>
+            </div>
+          </div>
+
+          <div className="payment-methods" role="radiogroup" aria-label="Payment method">
+            <label
+              className={`payment-option${paymentMethod === 'online_gateway' ? ' is-selected' : ''}`}
+            >
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="online_gateway"
+                checked={paymentMethod === 'online_gateway'}
+                onChange={() => setPaymentMethod('online_gateway')}
+              />
+              <div>
+                <strong>Online Payment Gateway</strong>
+                <p>Pay securely online (ready for eSewa, Khalti, Card, or Stripe API).</p>
+              </div>
+            </label>
+
+            <label
+              className={`payment-option${paymentMethod === 'pay_at_hotel' ? ' is-selected' : ''}`}
+            >
+              <input
+                type="radio"
+                name="paymentMethod"
+                value="pay_at_hotel"
+                checked={paymentMethod === 'pay_at_hotel'}
+                onChange={() => setPaymentMethod('pay_at_hotel')}
+              />
+              <div>
+                <strong>Pay at Hotel (Front Desk)</strong>
+                <p>Confirm your reservation now and settle upon arrival.</p>
+              </div>
+            </label>
+          </div>
+
+          {paymentMethod === 'online_gateway' && (
+            <div className="gateway-placeholder-box">
+              <span className="eyebrow">Payment Gateway Slot</span>
+              <p>
+                Confirming will register your booking and invoke{' '}
+                <code>/api/payments/initiate</code>. Connect your gateway credentials in{' '}
+                <code>src/lib/paymentGateway.ts</code> to redirect guests to checkout.
+              </p>
+            </div>
+          )}
+
+          {errorMsg ? <p className="form-error">{errorMsg}</p> : null}
+
+          <div className="drawer-payment-actions">
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => {
+                setErrorMsg('');
+                setStep('details');
+              }}
+              disabled={submitting}
+            >
+              &larr; Edit Details
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleConfirmAndPay}
+              disabled={submitting}
+            >
+              {submitting
+                ? 'Processing…'
+                : paymentMethod === 'online_gateway'
+                  ? 'Confirm & Proceed to Payment'
+                  : 'Confirm Booking'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 'confirmed' && confirmation && (
         <div className="confirmation-card">
-          <span className="eyebrow">Ref · {confirmation.referenceCode}</span>
+          <span className="eyebrow">
+            Ref · {confirmation.referenceCode}
+            {confirmation.paymentReference ? ` · ${confirmation.paymentReference}` : ''}
+          </span>
           <h3 className="display-serif" style={{ fontSize: '1.75rem', marginTop: '0.6rem' }}>
-            Namaste — your booking is received.
+            Namaste — your booking is confirmed.
           </h3>
           <p style={{ fontSize: '0.9rem', color: 'var(--ink-secondary)', marginTop: '0.75rem' }}>
-            Dhanyabad, {confirmation.guestName}. A booking request for {confirmation.roomName}
+            Dhanyabad, {confirmation.guestName}. Your reservation for {confirmation.roomName}
             {confirmation.preferredUnit ? ` (Room ${confirmation.preferredUnit})` : ''} (
             {confirmation.checkIn} to {confirmation.checkOut}, {confirmation.nights}{' '}
             {confirmation.nights === 1 ? 'night' : 'nights'} &middot;{' '}
-            {formatCurrency(confirmation.total)}) has been sent to our desk. We will confirm
-            shortly via {confirmation.guestEmail}.
+            {formatCurrency(confirmation.total)}) has been recorded. Confirmation details will be
+            sent to {confirmation.guestEmail}.
           </p>
-          <button
-            type="button"
-            className="btn btn-outline"
-            style={{ marginTop: '1.25rem' }}
-            onClick={() => setConfirmation(null)}
-          >
-            Modify Reservation
-          </button>
+          <div className="summary-box" style={{ marginTop: '1rem' }}>
+            <div className="summary-line">
+              <span>Payment Method</span>
+              <span>
+                {confirmation.paymentMethod === 'online_gateway'
+                  ? 'Online Payment Gateway'
+                  : 'Pay at Hotel'}
+              </span>
+            </div>
+            <div className="summary-line">
+              <span>Payment Status</span>
+              <span>
+                {confirmation.paymentStatus === 'pending_gateway'
+                  ? 'Awaiting Gateway'
+                  : confirmation.paymentStatus === 'paid'
+                    ? 'Paid'
+                    : 'Due at Check-In'}
+              </span>
+            </div>
+          </div>
+          {confirmation.paymentMessage && (
+            <p style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)', marginTop: '0.75rem' }}>
+              {confirmation.paymentMessage}
+            </p>
+          )}
+          <div className="drawer-payment-actions" style={{ marginTop: '1.25rem' }}>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => {
+                setConfirmation(null);
+                setStep('details');
+              }}
+            >
+              Book Another Room
+            </button>
+            <button type="button" className="btn btn-primary" onClick={onClose}>
+              Done
+            </button>
+          </div>
         </div>
       )}
     </aside>

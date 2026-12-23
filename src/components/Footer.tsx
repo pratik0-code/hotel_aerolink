@@ -1,12 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 import { HOTEL_LOCATION, resolveGoogleMapsExternalUrl } from '@/data/hotel';
 import { BrandMark } from './BrandMark';
 
 const SOCIAL_LINKS = {
-  facebook: 'https://www.facebook.com/your-page',
-  tiktok: 'https://www.tiktok.com/@your-handle',
+  facebook: 'https://www.facebook.com/share/1FgiS9dkYG/?mibextid=wwXIfr',
+  tiktok: 'https://www.tiktok.com/@airportaerolink?_r=1',
 };
 
 export function Footer() {
@@ -155,7 +156,12 @@ export function Footer() {
 
         <div className="footer-bottom">
           <span>&copy; {new Date().getFullYear()} Hotel Aerolink · Kathmandu, Nepal.</span>
-          <span>Atithi Devo Bhava · Himalayan Sanctuary</span>
+          <span>
+            Atithi Devo Bhava · Himalayan Sanctuary ·{' '}
+            <Link href="/admin" className="footer-admin-link">
+              Admin
+            </Link>
+          </span>
         </div>
       </div>
     </footer>

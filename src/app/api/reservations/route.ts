@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ROOMS, RoomKey, calculateNights } from '@/data/hotel';
 import { isAdminAuthenticated } from '@/lib/adminAuth';
 import {
+  PaymentMethod,
   ReservationRecord,
   addReservation,
   getReservations,
@@ -20,6 +21,7 @@ interface ReservationPayload {
   guestName?: string;
   guestEmail?: string;
   flightNumber?: string;
+  paymentMethod?: PaymentMethod;
 }
 
 export async function GET() {
@@ -83,6 +85,9 @@ export async function POST(request: Request) {
     const total = room.price * nights;
     const referenceCode = `AER-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
 
+    const paymentMethod: PaymentMethod =
+      body.paymentMethod === 'online_gateway' ? 'online_gateway' : 'pay_at_hotel';
+
     const record: ReservationRecord = {
       referenceCode,
       roomKey,
@@ -97,6 +102,9 @@ export async function POST(request: Request) {
       flightNumber: body.flightNumber?.trim() || null,
       total,
       status: 'pending',
+      paymentMethod,
+      paymentStatus: paymentMethod === 'online_gateway' ? 'pending_gateway' : 'unpaid',
+      paymentReference: null,
       createdAt: new Date().toISOString(),
     };
 
